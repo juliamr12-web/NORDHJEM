@@ -12,8 +12,8 @@ npm run dev      # http://localhost:5173
 npm run build    # genera dist/
 ```
 
-- `#/` → Resultados sofá (listado completo, filtros, paginación, favoritos)
-- `#/componentes` → galería de componentes con todos sus estados
+- `#` → Resultados sofá (listado completo, filtros, paginación, favoritos)
+- `#componentes` → galería de componentes con todos sus estados
 
 ## Estructura
 

@@ -40,7 +40,7 @@ export default function TarjetaDePieza({ pieza, guardada, onGuardar }: Props) {
         <p className="nh-overline text-[var(--muted-foreground)]">{pieza.marca}</p>
         <h3 className="nh-product-name text-[var(--card-foreground)]">
           {/* El enlace cubre toda la tarjeta (patrón «tarjeta con enlace principal») */}
-          <a href={`#/pieza/${pieza.id}`} className="outline-none after:absolute after:inset-0 after:content-['']">
+          <a href={`#pieza-${pieza.id}`} className="outline-none after:absolute after:inset-0 after:content-['']">
             {pieza.nombre}
           </a>
         </h3>

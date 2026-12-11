@@ -32,7 +32,7 @@ export default function Componentes() {
   return (
     <main className="mx-auto flex max-w-[1192px] flex-col gap-10 px-6 py-10">
       <header className="flex flex-col gap-2">
-        <a href="#/" className="nh-button w-fit text-[var(--link)] underline underline-offset-2">‹ Volver a Resultados sofá</a>
+        <a href="#" className="nh-button w-fit text-[var(--link)] underline underline-offset-2">‹ Volver a Resultados sofá</a>
         <h1 className="nh-h1 text-[var(--foreground)]">Componentes de NORDHJEM</h1>
         <p className="nh-paragraph text-[var(--muted-foreground)]">Cada componente con sus estados, como en la Examples Library de Figma.</p>
       </header>

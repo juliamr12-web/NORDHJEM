@@ -208,12 +208,12 @@ export default function FiltroCabeEnMiHueco({
 
   if (tamano === "Compacto") {
     return (
-      <section aria-label="¿Cabe en mi hueco?" className={`${contenedor} flex w-full items-end gap-6`}>
-        <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 self-center">
+      <section aria-label="¿Cabe en mi hueco?" className={`${contenedor} flex w-full flex-wrap items-end gap-4 md:flex-nowrap md:gap-6`}>
+        <div className="flex min-w-0 flex-1 basis-full flex-col justify-center gap-1 self-center md:basis-auto">
           {titulo}
           {ayudaEl}
         </div>
-        <div className="flex w-[340px] gap-3">
+        <div className="flex w-full gap-3 md:w-[340px]">
           {campo("Ancho máx.", ancho, setAncho, anchoRef, "ancho")}
           {campo("Fondo máx.", fondo, setFondo, fondoRef, "fondo")}
         </div>

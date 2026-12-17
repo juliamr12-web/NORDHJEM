@@ -38,7 +38,7 @@ export default function FichaDePieza({ id }: { id: string }) {
         <main className="mx-auto flex max-w-[720px] flex-col items-center gap-4 px-6 py-24 text-center">
           <h1 className="nh-h2 text-[var(--foreground)]">No encontramos esta pieza</h1>
           <p className="nh-paragraph text-[var(--muted-foreground)]">Puede que la marca la haya retirado del catálogo.</p>
-          <a href="#" className="nh-button nh-focus h-10 rounded-[var(--radius)] bg-[var(--primary)] px-4 leading-10 text-[var(--primary-foreground)]">Volver a los resultados</a>
+          <a href="#buscar" className="nh-button nh-focus h-10 rounded-[var(--radius)] bg-[var(--primary)] px-4 leading-10 text-[var(--primary-foreground)]">Volver a los resultados</a>
         </main>
       </div>
     );
@@ -164,8 +164,8 @@ function Ficha({
 
       <main className="mx-auto flex max-w-[1440px] flex-col px-6 pb-8 pt-6 lg:px-[124px]">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Breadcrumb migas={[{ etiqueta: "Inicio", href: "#" }, { etiqueta: "Salón", href: "#" }, { etiqueta: "Sofás", href: "#" }, { etiqueta: p.nombre }]} />
-          <a href="#" className="nh-button nh-focus flex h-8 items-center gap-1 rounded-[var(--radius)] px-2 text-[var(--link)] hover:bg-[var(--accent)]">
+          <Breadcrumb migas={[{ etiqueta: "Inicio", href: "#" }, { etiqueta: "Salón", href: "#buscar" }, { etiqueta: "Sofás", href: "#buscar" }, { etiqueta: p.nombre }]} />
+          <a href="#buscar" className="nh-button nh-focus flex h-8 items-center gap-1 rounded-[var(--radius)] px-2 text-[var(--link)] hover:bg-[var(--accent)]">
             <ArrowLeft aria-hidden className="size-4" /> Volver a los resultados
           </a>
         </div>
@@ -176,7 +176,7 @@ function Ficha({
 
           <div className="flex flex-col">
             <p className="text-[18px] font-normal uppercase leading-7 text-[var(--foreground)]">{p.marca}</p>
-            <h1 className="nh-h1 mt-4 text-[var(--foreground)]">{p.nombre}</h1>
+            <h1 tabIndex={-1} className="nh-h1 mt-4 text-[var(--foreground)] outline-none">{p.nombre}</h1>
             <div className="mt-4">
               <Valoracion media={resumen.media} total={resumen.total} onVerOpiniones={() => irA("opiniones")} />
             </div>

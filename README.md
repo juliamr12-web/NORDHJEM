@@ -12,7 +12,8 @@ npm run dev      # http://localhost:5173
 npm run build    # genera dist/
 ```
 
-- `#` → Resultados sofá (listado completo, filtros, paginación, favoritos)
+- `#` → Home: buscador, búsquedas rápidas, ¿Cabe en mi hueco?, estancias, tipos de pieza, destacados y marcas
+- `#buscar` → Resultados sofá (listado completo, filtros, paginación, favoritos)
 - `#pieza-p1` … `#pieza-p37` → Ficha de pieza (se abre al pulsar cualquier tarjeta)
 - `#componentes` → galería de componentes con todos sus estados
 
@@ -22,11 +23,15 @@ npm run build    # genera dist/
 | --- | --- |
 | `src/tokens/tokens.css` | Variables de Figma (Primitives / Semantic) y estilos de texto Jost (`.nh-h1`, `.nh-paragraph`…) |
 | `src/components/` | Un componente por archivo, con sus estados documentados arriba del archivo |
-| `src/pages/` | Pantallas: `ResultadosSofa.tsx`, `FichaDePieza.tsx`, `Componentes.tsx` |
+| `src/pages/` | Pantallas: `Home.tsx`, `ResultadosSofa.tsx`, `FichaDePieza.tsx`, `Componentes.tsx` |
 | `src/estado/tienda.ts` | Estado compartido entre pantallas (favoritos, hueco, código postal), guardado en localStorage |
 | `src/data/ficha.ts` | Datos de la ficha: diseñador, origen, garantía, composición (Pieza × Material) y opiniones |
 | `src/data/catalogo.ts` | Datos de ejemplo (Pieza, Marca, Estilo, Tipo de pieza) |
 | `docs/` | Copia del vault de Obsidian: 5W, protopersona, competidores, JTBD, user stories, problem statements, OST y tickets de diseño |
+
+## Home
+
+No hay home en Figma: está montada con los componentes de la Examples Library y fotos sacadas de las pantallas de JTBD 01 (tarjetas de estancia y de tipo de pieza, en `public/img/home/`). Todo lo que se busca en la home abre el listado (`#buscar`) con esa búsqueda aplicada; las tarjetas destacadas abren la ficha. Las estancias y tipos que aún no tienen catálogo muestran «Próximamente».
 
 ## Ficha de pieza (JTBD 02)
 

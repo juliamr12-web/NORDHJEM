@@ -16,7 +16,7 @@ export default function NavigationMenu({ favoritos, activo, onBuscar }: Props) {
     return (
       <li key={etiqueta} className="flex flex-col items-stretch">
         <a
-          href="#"
+          href={etiqueta === "Salón" ? "#buscar" : "#"}
           aria-current={sel ? "page" : undefined}
           aria-haspopup={desplegable || undefined}
           className="nh-button nh-focus flex h-[34px] items-center gap-1 rounded-[var(--radius)] px-3 text-[var(--link)] transition-colors duration-150 hover:bg-[var(--accent)]"

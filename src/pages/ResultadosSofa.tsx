@@ -74,6 +74,13 @@ function cumple(p: Pieza, f: Filtros, ignorar?: keyof Filtros) {
   return true;
 }
 
+// Interpreta el texto del buscador: un tipo de pieza o una marca se convierten en filtro
+function conBusqueda(x: Filtros, t: string): Filtros {
+  const sub = SUBTIPOS.find((s) => s.toLowerCase() === t.toLowerCase()) ?? null;
+  const marca = MARCAS.find((m) => m.nombre.toLowerCase() === t.toLowerCase())?.nombre;
+  return { ...x, busqueda: sub || marca ? "sofá" : t, subtipo: sub ?? x.subtipo, marcas: marca ? [marca] : x.marcas };
+}
+
 function ordenar(lista: Pieza[], orden: Orden) {
   const l = [...lista];
   if (orden === "Precio: de menor a mayor") l.sort((a, b) => a.precio - b.precio);
@@ -94,6 +101,18 @@ export default function ResultadosSofa() {
   useEffect(() => { guardarHueco(f.hueco); }, [f.hueco]);
   const [aviso, setAviso] = useState<{ id: string; guardada: boolean } | null>(null);
   const [claveHueco, setClaveHueco] = useState(0);
+  // Búsqueda lanzada desde la home: se parte de los filtros iniciales y se aplica
+  useEffect(() => {
+    const pet = tienda.peticion;
+    if (!pet) return;
+    actualizar(() => {
+      const base: Filtros = { ...INICIALES, hueco: estadoActual().hueco };
+      if (pet.subtipo) return { ...base, subtipo: pet.subtipo as Subtipo };
+      return pet.texto ? conBusqueda({ ...base, busqueda: "sofá" }, pet.texto) : base;
+    });
+    setOrden("Relevancia");
+    window.scrollTo(0, 0);
+  }, [tienda.peticion?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   // Si el hueco se cambia desde la ficha, el listado lo recoge al volver
   useEffect(() => { if (tienda.hueco !== f.hueco && JSON.stringify(tienda.hueco) !== JSON.stringify(f.hueco)) { setF((x) => ({ ...x, hueco: tienda.hueco })); setClaveHueco((k) => k + 1); } }, [tienda.hueco]);
   const timer = useRef<number | undefined>(undefined);
@@ -170,10 +189,10 @@ export default function ResultadosSofa() {
 
   return (
     <div className="min-h-screen bg-[var(--page)]">
-      <a href="#resultados" className="nh-button sr-only z-50 rounded-[var(--radius)] bg-[var(--primary)] px-4 py-2 text-[var(--primary-foreground)] focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+      <a href="#buscar" onClick={(e) => { e.preventDefault(); document.getElementById("resultados")?.focus(); }} className="nh-button sr-only z-50 rounded-[var(--radius)] bg-[var(--primary)] px-4 py-2 text-[var(--primary-foreground)] focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Saltar a los resultados
       </a>
-      <NavigationMenu favoritos={favoritos.size} />
+      <NavigationMenu favoritos={favoritos.size} activo="Salón" />
 
       <main className="mx-auto flex max-w-[1440px] flex-col gap-6 px-6 pb-16 pt-6 lg:px-[124px]">
         <Breadcrumb migas={[{ etiqueta: "Inicio" }, { etiqueta: `Búsqueda «${f.busqueda || "todo"}»` }]} />
@@ -182,11 +201,7 @@ export default function ResultadosSofa() {
           <BuscadorConSugerencias
             valor={f.busqueda}
             sugerencias={SUGERENCIAS}
-            onBuscar={(t) => {
-              const sub = SUBTIPOS.find((s) => s.toLowerCase() === t.toLowerCase()) ?? null;
-              const marca = MARCAS.find((m) => m.nombre === t)?.nombre;
-              actualizar((x) => ({ ...x, busqueda: sub || marca ? "sofá" : t, subtipo: sub ?? x.subtipo, marcas: marca ? [marca] : x.marcas }));
-            }}
+            onBuscar={(t) => actualizar((x) => conBusqueda(x, t))}
           />
         </div>
 
@@ -319,7 +334,7 @@ export default function ResultadosSofa() {
           </div>
         )}
 
-        <section id="resultados" aria-label="Resultados" aria-busy={cargando}>
+        <section id="resultados" tabIndex={-1} aria-label="Resultados" aria-busy={cargando}>
           {resultados.length === 0 && !cargando ? (
             f.hueco && PIEZAS.some((p) => cumple(p, f, "hueco")) ? (
               <EstadoVacio

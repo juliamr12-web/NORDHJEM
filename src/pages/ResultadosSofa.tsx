@@ -16,6 +16,7 @@ import {
   COLORES, ESTILOS, MARCAS, MATERIALES, PIEZAS, POR_PAGINA, SUBTIPOS, formatoPrecio,
   type Color, type Estilo, type Material, type Pieza, type Subtipo,
 } from "../data/catalogo";
+import { alternarFavorito as alternarFavoritoTienda, estadoActual, guardarHueco, useTienda } from "../estado/tienda";
 
 /* Pantalla «01 · Resultados de búsqueda (página completa)», nodo 154:1256 de la página JTBD 01.
    JTBD-01: encontrar piezas que encajen en mi espacio, mi estilo y mi presupuesto. */
@@ -83,13 +84,18 @@ function ordenar(lista: Pieza[], orden: Orden) {
 }
 
 export default function ResultadosSofa() {
-  const [f, setF] = useState<Filtros>(INICIALES);
+  const [f, setF] = useState<Filtros>(() => ({ ...INICIALES, hueco: estadoActual().hueco }));
   const [orden, setOrden] = useState<Orden>("Relevancia");
   const [pagina, setPagina] = useState(1);
   const [cargando, setCargando] = useState(false);
-  const [favoritos, setFavoritos] = useState<Set<string>>(new Set(["p2", "p9"]));
+  // Favoritos y hueco viven en la tienda compartida: la ficha los lee y los cambia
+  const tienda = useTienda();
+  const favoritos = useMemo(() => new Set(tienda.favoritos), [tienda.favoritos]);
+  useEffect(() => { guardarHueco(f.hueco); }, [f.hueco]);
   const [aviso, setAviso] = useState<{ id: string; guardada: boolean } | null>(null);
   const [claveHueco, setClaveHueco] = useState(0);
+  // Si el hueco se cambia desde la ficha, el listado lo recoge al volver
+  useEffect(() => { if (tienda.hueco !== f.hueco && JSON.stringify(tienda.hueco) !== JSON.stringify(f.hueco)) { setF((x) => ({ ...x, hueco: tienda.hueco })); setClaveHueco((k) => k + 1); } }, [tienda.hueco]);
   const timer = useRef<number | undefined>(undefined);
   const avisoTimer = useRef<number | undefined>(undefined);
   const tituloRef = useRef<HTMLHeadingElement>(null);
@@ -128,8 +134,7 @@ export default function ResultadosSofa() {
   }
 
   function alternarFavorito(id: string) {
-    const guardada = !favoritos.has(id);
-    setFavoritos((s) => { const n = new Set(s); if (guardada) n.add(id); else n.delete(id); return n; });
+    const guardada = alternarFavoritoTienda(id);
     setAviso({ id, guardada });
     window.clearTimeout(avisoTimer.current);
     avisoTimer.current = window.setTimeout(() => setAviso(null), 5000);

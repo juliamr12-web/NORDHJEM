@@ -32,6 +32,12 @@ type Props = {
   retardoMs?: number;
   /** Para la galería: fuerza el siguiente resultado del cálculo */
   fallarSiguiente?: boolean;
+  /** Datos de la pieza (en la ficha). Sin ellos, muestra los del Mags Soft de Figma. */
+  medidas?: { ancho: number; fondo: number; alto: number; alturaAsiento: number | null; peso: number | null };
+  materiales?: { etiqueta: string; valor: string }[];
+  /** Avisa cuando el código postal cambia y el envío se ha calculado */
+  onCodigoPostal?: (cp: string) => void;
+  onPreguntar?: () => void;
 };
 
 export default function TabsPieza({
@@ -41,6 +47,10 @@ export default function TabsPieza({
   datoQueFalta = false,
   retardoMs = 1500,
   fallarSiguiente = false,
+  medidas,
+  materiales,
+  onCodigoPostal,
+  onPreguntar,
 }: Props) {
   const [activa, setActiva] = useState<Pestana>(pestanaInicial);
   const [envio, setEnvio] = useState<EstadoEnvio>(estadoEnvioInicial);
@@ -63,6 +73,7 @@ export default function TabsPieza({
       const r = fallar.current ? "error" : calcularEnvio(codigo);
       fallar.current = false;
       setEnvio(r === "ok" ? "Contenido" : r === "fuera" ? "Fuera de zona" : "Error");
+      if (r === "ok") onCodigoPostal?.(codigo);
     }, retardoMs);
   }
 
@@ -170,17 +181,19 @@ export default function TabsPieza({
     </div>
   );
 
+  const m = medidas ?? { ancho: 228, fondo: 95, alto: 67, alturaAsiento: datoQueFalta ? null : 42, peso: datoQueFalta ? null : 64 };
+  const falta = m.alturaAsiento === null || m.peso === null;
   const panelMedidas = (
     <div>
-      {fila("Ancho", "228 cm")}
-      {fila("Fondo", "95 cm")}
-      {fila("Alto", "67 cm")}
-      {fila("Altura del asiento", datoQueFalta ? "Sin dato" : "42 cm", datoQueFalta)}
-      {fila("Peso", datoQueFalta ? "Sin dato" : "64 kg", datoQueFalta)}
-      {datoQueFalta && (
+      {fila("Ancho", `${m.ancho} cm`)}
+      {fila("Fondo", `${m.fondo} cm`)}
+      {fila("Alto", `${m.alto} cm`)}
+      {fila("Altura del asiento", m.alturaAsiento === null ? "Sin dato" : `${m.alturaAsiento} cm`, m.alturaAsiento === null)}
+      {fila("Peso", m.peso === null ? "Sin dato" : `${m.peso} kg`, m.peso === null)}
+      {falta && (
         <div className="flex flex-wrap items-center gap-3 pt-4">
           <p className="nh-muted text-[var(--muted-foreground)]">La marca no ha indicado algunas medidas. Pregúntale antes de comprar.</p>
-          <button type="button" className={enlace}>Preguntar a la marca</button>
+          <button type="button" onClick={onPreguntar} className={enlace}>Preguntar a la marca</button>
         </div>
       )}
     </div>
@@ -188,10 +201,12 @@ export default function TabsPieza({
 
   const panelMateriales = (
     <div>
-      {fila("Estructura", "Madera maciza de haya")}
-      {fila("Tapizado", "Bouclé, 90 % lana y 10 % poliamida")}
-      {fila("Patas", "Roble aceitado")}
-      {fila("Cuidados", "Aspirar con cepillo suave; limpieza en seco")}
+      {(materiales ?? [
+        { etiqueta: "Estructura", valor: "Madera maciza de haya" },
+        { etiqueta: "Tapizado", valor: "Bouclé, 90 % lana y 10 % poliamida" },
+        { etiqueta: "Patas", valor: "Roble aceitado" },
+        { etiqueta: "Cuidados", valor: "Aspirar con cepillo suave; limpieza en seco" },
+      ]).map((x) => <div key={x.etiqueta}>{fila(x.etiqueta, x.valor)}</div>)}
     </div>
   );
 

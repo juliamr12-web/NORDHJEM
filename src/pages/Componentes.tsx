@@ -6,6 +6,13 @@ import TarjetaDePieza, { TarjetaDePiezaCargando } from "../components/TarjetaDeP
 import EstadoVacio from "../components/EstadoVacio";
 import ChipDeTipoDePieza from "../components/ChipDeTipoDePieza";
 import { PIEZAS } from "../data/catalogo";
+import { fichaDe } from "../data/ficha";
+import GaleriaDePieza from "../components/GaleriaDePieza";
+import Valoracion from "../components/Valoracion";
+import SelloDeConfianza from "../components/SelloDeConfianza";
+import FilaDeMaterial from "../components/FilaDeMaterial";
+import ResumenDeOpiniones from "../components/ResumenDeOpiniones";
+import TarjetaDeOpinion, { TarjetaDeOpinionCargando } from "../components/TarjetaDeOpinion";
 
 /* Galería de componentes con todos sus estados (equivale a la Examples Library de Figma) */
 const ESTADOS_FILTRO: { estado: EstadoFiltro; ancho?: string; fondo?: string }[] = [
@@ -91,10 +98,60 @@ export default function Componentes() {
         <div className="flex flex-col gap-1"><Etiqueta>Error</Etiqueta><Paginacion pagina={2} total={31} porPagina={24} error onCambiar={nada} onReintentar={nada} /></div>
       </Bloque>
 
+      <FichaJTBD02 />
+
       <Bloque titulo="Estado vacío">
         <EstadoVacio variante="Sin resultados" onAccion={nada} />
         <EstadoVacio variante="No cabe en tu hueco" medidas="60 × 40 cm" onAccion={nada} />
       </Bloque>
     </main>
+  );
+}
+
+/* Componentes de la ficha de pieza (JTBD-02) */
+function FichaJTBD02() {
+  const f = fichaDe("p1")!;
+  const nada = () => {};
+  return (
+    <>
+      <Bloque titulo="Galería de pieza">
+        <Etiqueta>Interactiva: miniaturas, flechas ‹ ›, ← → en las miniaturas y «Ampliar»</Etiqueta>
+        <div className="max-w-[680px]"><GaleriaDePieza fotos={f.fotos} nombre={f.pieza.nombre} /></div>
+      </Bloque>
+      <Bloque titulo="Valoración">
+        <div className="flex flex-wrap items-center gap-8">
+          <div className="flex flex-col gap-1"><Etiqueta>Normal</Etiqueta><Valoracion media={4.6} total={38} /></div>
+          <div className="flex flex-col gap-1"><Etiqueta>Con enlace a opiniones</Etiqueta><Valoracion media={4.6} total={38} onVerOpiniones={nada} /></div>
+          <div className="flex flex-col gap-1"><Etiqueta>Pequeña, sin media</Etiqueta><Valoracion media={3.2} tamano="Pequeña" mostrarMedia={false} /></div>
+        </div>
+      </Bloque>
+      <Bloque titulo="Sello de confianza">
+        <div className="grid max-w-[464px] grid-cols-2 gap-3">
+          <SelloDeConfianza etiqueta="Diseño" titulo={f.disenador} nota={f.disenadorNota} />
+          <SelloDeConfianza etiqueta="Origen" titulo={`Fabricado en ${f.origenPais}`} nota={f.origenNota} />
+        </div>
+      </Bloque>
+      <Bloque titulo="Fila de material">
+        <ul className="max-w-[688px]">{f.composicion.map((c) => <FilaDeMaterial key={c.parte} c={c} />)}</ul>
+      </Bloque>
+      <Bloque titulo="Resumen de opiniones">
+        <div className="flex flex-wrap items-start gap-8">
+          <div className="flex w-[360px] flex-col gap-1"><Etiqueta>Por defecto</Etiqueta>
+            <ResumenDeOpiniones media={4.6} total={38} reparto={[26, 8, 3, 1, 0]} conFotos={14} masDeUnAno={17} estrellas={null} soloFotos={false} soloLargo={false} onEstrellas={nada} onFotos={nada} onLargo={nada} /></div>
+          <div className="flex w-[360px] flex-col gap-1"><Etiqueta>Filtrando 4 estrellas + Con fotos</Etiqueta>
+            <ResumenDeOpiniones media={4.6} total={38} reparto={[26, 8, 3, 1, 0]} conFotos={14} masDeUnAno={17} estrellas={4} soloFotos soloLargo={false} onEstrellas={nada} onFotos={nada} onLargo={nada} /></div>
+        </div>
+      </Bloque>
+      <Bloque titulo="Tarjeta de opinión">
+        <ul className="flex max-w-[784px] flex-col gap-4">
+          <Etiqueta>Con fotos</Etiqueta>
+          <TarjetaDeOpinion opinion={f.opiniones[0]} util={false} onUtil={nada} />
+          <Etiqueta>Marcada como útil</Etiqueta>
+          <TarjetaDeOpinion opinion={f.opiniones[1]} util onUtil={nada} />
+          <Etiqueta>Cargando</Etiqueta>
+          <TarjetaDeOpinionCargando />
+        </ul>
+      </Bloque>
+    </>
   );
 }

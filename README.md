@@ -17,6 +17,14 @@ npm run build    # genera dist/
 - `#pieza-p1` … `#pieza-p37` → Ficha de pieza (se abre al pulsar cualquier tarjeta)
 - `#componentes` → galería de componentes con todos sus estados
 
+## Publicar en GitHub Pages
+
+`.github/workflows/pages.yml` construye la web y la publica en GitHub Pages cada vez que cambia `main`. Para activarlo:
+
+1. **Settings → Pages → Source: «GitHub Actions»**.
+2. GitHub Pages solo funciona en repositorios **públicos** con el plan gratuito (en privados hace falta GitHub Pro).
+3. La dirección será `https://juliamr12-web.github.io/NORDHJEM/`.
+
 ## Estructura
 
 | Carpeta | Qué hay |

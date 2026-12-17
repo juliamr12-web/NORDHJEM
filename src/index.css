@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@import "./tokens/tokens.css";
+
+html { background: var(--page); color: var(--foreground); font-family: var(--font-sans); }
+body { margin: 0; }
+.nh-focus { outline: none; }
+.nh-focus:focus-visible { box-shadow: 0 0 0 2px var(--page), 0 0 0 4px var(--ring); }

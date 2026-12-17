@@ -1,0 +1,74 @@
+/* Variables del Figma de NORDHJEM (archivo «MODULO-IA», colecciones Primitives / Semantic).
+   Los nombres coinciden con las variables de Figma para que diseño y código hablen igual. */
+
+:root {
+  /* Primitives */
+  --white-linen: #f0ebe4;
+  --ash-grey: #cdd3be;
+  --alice-blue: #e9eef6;
+  --cadet-grey: #869a97;
+  --cadet-grey-600: #7a8c8a;
+  --cadet-grey-800: #596667;
+  --charcoal-grey: #36454f;
+  --red-600: #b93124;
+
+  /* Semantic */
+  --font-sans: "Jost", ui-sans-serif, system-ui, sans-serif;
+  --page: #ffffff;                 /* fondo del listado */
+  --background: var(--white-linen);/* nav, botones de filtro */
+  --foreground: var(--charcoal-grey);
+  --card: #ffffff;                 /* tarjeta de pieza */
+  --card-foreground: var(--charcoal-grey);
+  --filtro-bg: var(--white-linen); /* tarjeta del filtro ¿Cabe en mi hueco? */
+  --input-bg: #ffffff;
+  --input: var(--cadet-grey-600);
+  --input-placeholder: #606e6e;
+  --muted: var(--alice-blue);
+  --muted-foreground: var(--cadet-grey-800);
+  --accent: var(--ash-grey);
+  --secondary: var(--ash-grey);
+  --secondary-foreground: var(--charcoal-grey);
+  --border: var(--ash-grey);
+  --ring: #67727a;
+  --link: var(--charcoal-grey);
+  --primary: var(--charcoal-grey);
+  --primary-hover: #2b3840;
+  --primary-pressed: #222c33;
+  --primary-foreground: var(--white-linen);
+  --success: #2fa35a;
+  --success-foreground: #fafafa;
+  --warning: #ffd500;
+  --warning-foreground: #0a0a0a;
+  --destructive: var(--red-600);
+
+  --radius: 10px;
+  --radius-xl: 14px;
+}
+
+/* Estilos de texto (Typography/*) */
+.nh-h1 { font: 600 36px/40px var(--font-sans); }
+.nh-h2 { font: 600 24px/32px var(--font-sans); }
+.nh-h4 { font: 600 16px/24px var(--font-sans); }
+.nh-paragraph { font: 400 14px/22px var(--font-sans); }
+.nh-product-name { font: 600 14px/20px var(--font-sans); }
+.nh-price { font: 600 16px/24px var(--font-sans); }
+.nh-button { font: 500 14px/20px var(--font-sans); }
+.nh-small { font: 500 12px/16px var(--font-sans); }
+.nh-muted { font: 400 12px/16px var(--font-sans); }
+.nh-overline { font: 500 11px/16px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; }
+.nh-caption { font: 400 11px/16px var(--font-sans); }
+
+/* Esqueleto (skill loading-states) */
+@keyframes nh-pulse { 0%,100% { opacity: 1 } 50% { opacity: .45 } }
+.nh-skeleton { display: block; background: var(--muted); border-radius: 4px; animation: nh-pulse 1.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nh-skeleton { animation: none; }
+  .animate-spin { animation-duration: 2.4s; }
+  * { transition-duration: 0ms !important; }
+}
+
+/* Cambio de foto en la galería (fundido corto) */
+@keyframes nh-aparecer { from { opacity: 0 } to { opacity: 1 } }
+.nh-aparecer { animation: nh-aparecer 200ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .nh-aparecer { animation: none; } }

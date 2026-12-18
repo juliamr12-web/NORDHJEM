@@ -106,10 +106,13 @@ export default function ResultadosSofa() {
     const pet = tienda.peticion;
     if (!pet) return;
     actualizar(() => {
-      const base: Filtros = { ...INICIALES, hueco: estadoActual().hueco };
+      // Desde la home no se añaden filtros que la persona no eligió (auditoría UX F-02): solo su hueco, si lo escribió
+      const base: Filtros = { ...SIN_FILTROS, busqueda: "", hueco: estadoActual().hueco };
+      if (pet.porHueco) return base;
       if (pet.subtipo) return { ...base, subtipo: pet.subtipo as Subtipo };
-      return pet.texto ? conBusqueda({ ...base, busqueda: "sofá" }, pet.texto) : base;
+      return pet.texto ? conBusqueda(base, pet.texto) : base;
     });
+    setClaveHueco((k) => k + 1);
     setOrden("Relevancia");
     window.scrollTo(0, 0);
   }, [tienda.peticion?.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -140,6 +143,13 @@ export default function ResultadosSofa() {
 
   const contarHueco = (ancho: number, fondo: number) =>
     PIEZAS.filter((p) => cumple(p, { ...f, hueco: { ancho, fondo } })).length;
+  // Sin resultados por medidas: la pieza (con el resto de filtros) que menos se pasa del hueco (F-03)
+  const masCercana = (ancho: number, fondo: number) => {
+    const exceso = (p: Pieza) => Math.max(p.ancho - ancho, 0) + Math.max(p.fondo - fondo, 0);
+    const p = PIEZAS.filter((x) => cumple(x, f, "hueco")).sort((a, b) => exceso(a) - exceso(b))[0];
+    return p ? { nombre: p.nombre, ancho: p.ancho, fondo: p.fondo } : null;
+  };
+  const quitarHueco = () => { actualizar((x) => ({ ...x, hueco: null })); setClaveHueco((k) => k + 1); };
 
   function cambiarPagina(p: number) {
     setCargando(true);
@@ -165,6 +175,8 @@ export default function ResultadosSofa() {
   }
 
   const aplicados: { etiqueta: string; quitar: () => void }[] = [
+    // El hueco también es un filtro aplicado (F-08)
+    ...(f.hueco ? [{ etiqueta: `Hueco: ${f.hueco.ancho} × ${f.hueco.fondo} cm`, quitar: quitarHueco }] : []),
     ...f.marcas.map((m) => ({ etiqueta: `Marca: ${m}`, quitar: () => actualizar((x) => ({ ...x, marcas: x.marcas.filter((y) => y !== m) })) })),
     ...f.estilos.map((e) => ({ etiqueta: `Estilo: ${e}`, quitar: () => actualizar((x) => ({ ...x, estilos: x.estilos.filter((y) => y !== e) })) })),
     ...(f.precioMin !== null || f.precioMax !== null
@@ -181,6 +193,10 @@ export default function ResultadosSofa() {
     f.precioMax !== null ? `Precio · hasta ${formatoPrecio(f.precioMax)}` : f.precioMin !== null ? `Precio · desde ${formatoPrecio(f.precioMin)}` : "Precio";
   const conCuenta = (base: string, n: number) => (n ? `${base} · ${n}` : base);
 
+  // La miga dice lo que la persona buscó: un texto o un hueco (F-08)
+  const miga = f.busqueda && !["sofa", "sofas"].includes(normalizar(f.busqueda))
+    ? `Búsqueda «${f.busqueda}»`
+    : f.hueco ? `${f.subtipo ?? "Sofás"} que caben en ${f.hueco.ancho} × ${f.hueco.fondo} cm` : (f.subtipo ?? "Sofás");
   const titulo = f.subtipo ?? (normalizar(f.busqueda).startsWith("sofa") || !f.busqueda ? "Sofás" : `«${f.busqueda}»`);
   const marcaPrincipal = marcasEnResultados[0] ?? "HAY";
   const PREFERIDAS = ["Muuto", "&Tradition", "Lindeby", "HAY"];
@@ -192,10 +208,11 @@ export default function ResultadosSofa() {
       <a href="#buscar" onClick={(e) => { e.preventDefault(); document.getElementById("resultados")?.focus(); }} className="nh-button sr-only z-50 rounded-[var(--radius)] bg-[var(--primary)] px-4 py-2 text-[var(--primary-foreground)] focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Saltar a los resultados
       </a>
-      <NavigationMenu favoritos={favoritos.size} activo="Salón" />
+      {/* Sin sección activa: al listado se llega desde una búsqueda, no desde «Salón» (F-11) */}
+      <NavigationMenu favoritos={favoritos.size} />
 
       <main className="mx-auto flex max-w-[1440px] flex-col gap-6 px-6 pb-16 pt-6 lg:px-[124px]">
-        <Breadcrumb migas={[{ etiqueta: "Inicio" }, { etiqueta: `Búsqueda «${f.busqueda || "todo"}»` }]} />
+        <Breadcrumb migas={[{ etiqueta: "Inicio" }, { etiqueta: miga }]} />
 
         <div role="search">
           <BuscadorConSugerencias
@@ -209,7 +226,7 @@ export default function ResultadosSofa() {
           <div className="flex flex-wrap items-baseline gap-3 text-[var(--foreground)]">
             <h1 ref={tituloRef} tabIndex={-1} className="nh-h1 outline-none">{titulo}</h1>
             <p className="nh-paragraph" aria-live="polite">
-              {resultados.length} {resultados.length === 1 ? "pieza" : "piezas"} de {marcasEnResultados.length} {marcasEnResultados.length === 1 ? "marca" : "marcas"}
+              {resultados.length} {resultados.length === 1 ? "sofá" : "sofás"} de {marcasEnResultados.length} {marcasEnResultados.length === 1 ? "marca" : "marcas"}
             </p>
           </div>
           {marcasEnResultados.length > 0 && (
@@ -243,6 +260,7 @@ export default function ResultadosSofa() {
           contar={contarHueco}
           onAplicar={(ancho, fondo) => actualizar((x) => ({ ...x, hueco: { ancho, fondo } }))}
           onQuitar={() => actualizar((x) => ({ ...x, hueco: null }))}
+          masCercana={masCercana}
         />
 
         <div className="flex flex-wrap items-center gap-2">
@@ -340,7 +358,8 @@ export default function ResultadosSofa() {
               <EstadoVacio
                 variante="No cabe en tu hueco"
                 medidas={`${f.hueco.ancho} × ${f.hueco.fondo} cm`}
-                onAccion={() => { actualizar((x) => ({ ...x, hueco: null })); setClaveHueco((k) => k + 1); }}
+                pista={(() => { const c = masCercana(f.hueco.ancho, f.hueco.fondo); return c ? `El que más se acerca es ${c.nombre}, de ${c.ancho} × ${c.fondo} cm.` : undefined; })()}
+                onAccion={quitarHueco}
               />
             ) : (
               <EstadoVacio variante="Sin resultados" onAccion={borrarFiltros} />
@@ -351,7 +370,7 @@ export default function ResultadosSofa() {
                 {cargando
                   ? Array.from({ length: Math.min(8, Math.max(4, visibles.length)) }, (_, i) => <TarjetaDePiezaCargando key={i} />)
                   : visibles.map((p) => (
-                      <TarjetaDePieza key={p.id} pieza={p} guardada={favoritos.has(p.id)} onGuardar={() => alternarFavorito(p.id)} />
+                      <TarjetaDePieza key={p.id} pieza={p} hueco={f.hueco} guardada={favoritos.has(p.id)} onGuardar={() => alternarFavorito(p.id)} />
                     ))}
               </ul>
               <Paginacion pagina={pagina} total={resultados.length} porPagina={POR_PAGINA} cargando={cargando} onCambiar={cambiarPagina} />

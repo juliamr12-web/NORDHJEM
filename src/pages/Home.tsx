@@ -45,7 +45,6 @@ const MAGS = PIEZAS[0];
 export default function Home() {
   const { favoritos, hueco } = useTienda();
   const [aviso, setAviso] = useState<{ mensaje: string; deshacer?: () => void; tipo?: "Éxito" | "Información" } | null>(null);
-  const [huecoHome, setHuecoHome] = useState<{ ancho: number; fondo: number; n: number } | null>(null);
   const avisoTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(avisoTimer.current), []);
 
@@ -65,9 +64,17 @@ export default function Home() {
     });
   }
 
-  // Contadores de los chips: sofás de estilo nórdico hasta 3.000 € (los filtros con los que abre el listado)
-  const base = PIEZAS.filter((p) => p.estilo === "Nórdico" && p.precio <= 3000);
-  const contarHueco = (ancho: number, fondo: number) => base.filter((p) => p.ancho <= ancho && p.fondo <= fondo).length;
+  // El listado abre sin filtros que la persona no haya elegido (auditoría UX F-02): solo el hueco, si lo escribió.
+  // Los contadores de los chips cuentan lo mismo que verá al llegar.
+  const cabe = (p: (typeof PIEZAS)[number], ancho: number, fondo: number) => p.ancho <= ancho && p.fondo <= fondo;
+  const base = hueco ? PIEZAS.filter((p) => cabe(p, hueco.ancho, hueco.fondo)) : PIEZAS;
+  const contarHueco = (ancho: number, fondo: number) => PIEZAS.filter((p) => cabe(p, ancho, fondo)).length;
+  // Sin resultados: el sofá que menos se pasa del hueco (F-03)
+  const masCercana = (ancho: number, fondo: number) => {
+    const exceso = (p: (typeof PIEZAS)[number]) => Math.max(p.ancho - ancho, 0) + Math.max(p.fondo - fondo, 0);
+    const p = [...PIEZAS].sort((a, b) => exceso(a) - exceso(b))[0];
+    return p ? { nombre: p.nombre, ancho: p.ancho, fondo: p.fondo } : null;
+  };
 
   const enlaceSeccion = "nh-button nh-focus flex items-center gap-1 rounded-[var(--radius)] px-2 py-1 text-[var(--link)] hover:bg-[var(--accent)]";
 
@@ -125,7 +132,7 @@ export default function Home() {
         <section aria-labelledby="t-hueco" className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
             <p className="nh-overline text-[var(--muted-foreground)]">Empieza por tu espacio</p>
-            <h2 id="t-hueco" className="nh-h2 text-[var(--foreground)]">Mide el hueco y te enseñamos solo lo que cabe</h2>
+            <h2 id="t-hueco" className="nh-h2 text-[var(--foreground)]">Mide el hueco y te enseñamos solo los sofás que caben</h2>
           </div>
           <FiltroCabeEnMiHueco
             tamano="Compacto"
@@ -133,19 +140,15 @@ export default function Home() {
             contar={contarHueco}
             anchoInicial={hueco ? String(hueco.ancho) : ""}
             fondoInicial={hueco ? String(hueco.fondo) : ""}
-            onAplicar={(ancho, fondo, n) => { guardarHueco({ ancho, fondo }); setHuecoHome({ ancho, fondo, n }); }}
-            onQuitar={() => setHuecoHome(null)}
+            ayudaInicial={hueco ? `Tus últimas medidas: ${hueco.ancho} × ${hueco.fondo} cm. Cámbialas o pulsa Aplicar.` : undefined}
+            masCercana={masCercana}
+            onAplicar={(ancho, fondo) => guardarHueco({ ancho, fondo })}
+            onQuitar={() => guardarHueco(null)}
+            accionAplicado={{
+              etiqueta: (n) => `Ver los ${n} ${n === 1 ? "sofá que cabe" : "sofás que caben"}`,
+              onClick: () => buscarDesdeHome({ porHueco: true }),
+            }}
           />
-          {huecoHome && huecoHome.n > 0 && (
-            <button
-              type="button"
-              onClick={() => buscarDesdeHome({ texto: "sofá" })}
-              className="nh-button nh-focus flex h-11 w-fit items-center gap-2 rounded-[var(--radius)] bg-[var(--primary)] px-4 text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]"
-            >
-              Ver los {huecoHome.n} sofás que caben en {huecoHome.ancho} × {huecoHome.fondo} cm
-              <ArrowRight aria-hidden className="size-4" />
-            </button>
-          )}
         </section>
 
         {/* ---------- Por estancia (Tarjeta de estancia) ---------- */}

@@ -1,4 +1,4 @@
-import { Heart } from "lucide-react";
+import { Check, Heart } from "lucide-react";
 import { formatoPrecio, type Pieza } from "../data/catalogo";
 
 /* Tarjeta de pieza_example (63:482 / Examples Library)
@@ -8,9 +8,17 @@ type Props = {
   pieza: Pieza;
   guardada: boolean;
   onGuardar: () => void;
+  /** Hueco de la búsqueda: la tarjeta dice si la pieza cabe y con cuánto margen (auditoría UX F-09) */
+  hueco?: { ancho: number; fondo: number } | null;
 };
 
-export default function TarjetaDePieza({ pieza, guardada, onGuardar }: Props) {
+/** Margen más pequeño entre la pieza y el hueco (ancho o fondo), en cm */
+export function margenEnHueco(p: { ancho: number; fondo: number }, h: { ancho: number; fondo: number }) {
+  return Math.min(h.ancho - p.ancho, h.fondo - p.fondo);
+}
+
+export default function TarjetaDePieza({ pieza, guardada, onGuardar, hueco }: Props) {
+  const margen = hueco ? margenEnHueco(pieza, hueco) : null;
   return (
     <li className="group relative flex flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--cadet-grey)] bg-[var(--card)] transition-shadow duration-150 focus-within:ring-2 focus-within:ring-[var(--ring)] focus-within:ring-offset-2 hover:shadow-[0_6px_20px_rgba(54,69,79,0.12)]">
       <div className="relative h-[210px] w-full overflow-hidden bg-[var(--muted)]">
@@ -45,8 +53,14 @@ export default function TarjetaDePieza({ pieza, guardada, onGuardar }: Props) {
           </a>
         </h3>
         <p className="nh-muted text-[var(--muted-foreground)]">
-          {pieza.ancho} × {pieza.fondo} × {pieza.alto} cm
+          <abbr title="ancho" className="no-underline">An</abbr> {pieza.ancho} × <abbr title="fondo" className="no-underline">Fo</abbr> {pieza.fondo} × <abbr title="alto" className="no-underline">Al</abbr> {pieza.alto} cm
         </p>
+        {margen !== null && margen >= 0 && (
+          <p className={`nh-small flex w-fit items-center gap-1 rounded-[6px] px-2 py-[2px] ${margen < 5 ? "bg-[var(--warning)] text-[var(--warning-foreground)]" : "bg-[var(--success)] text-[var(--success-foreground)]"}`}>
+            <Check aria-hidden className="size-[14px]" strokeWidth={2.5} />
+            {margen < 5 ? `Cabe justo · ${margen} cm de margen` : `Cabe · ${margen} cm de margen`}
+          </p>
+        )}
         <p className="flex items-baseline gap-[6px]">
           <span className="nh-price text-[var(--card-foreground)]">{formatoPrecio(pieza.precio)}</span>
           <span className="nh-muted text-[var(--muted-foreground)]">con envío</span>
